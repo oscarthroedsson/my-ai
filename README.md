@@ -1,5 +1,7 @@
 # My AI
 
+<img src="assets/icon.png" alt="My AI app icon" width="96">
+
 My AI is a local desktop app for inspecting and changing Codex and Claude Code configuration. The shared skills library gives each skill one source folder, local categories, search, and separate Claude and Codex availability switches. The provider views retain the layout of the original **My Claude** artifact.
 
 The app reads files on your computer. It does not require an AI account, run a local web server, or upload configuration. Values that look like credentials are hidden. Provider configuration edits are checked against the version read from disk, backed up, verified after saving, and can be undone. Skill text edits keep a local backup.

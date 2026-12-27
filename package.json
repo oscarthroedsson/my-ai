@@ -1,6 +1,6 @@
 {
   "name": "my-ai",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": false,
   "description": "A local desktop control panel for Codex and Claude configuration",
   "main": "src/main/main.cjs",
