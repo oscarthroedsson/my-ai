@@ -6,7 +6,7 @@
 @media(max-width:900px){.summary,.skill-list{grid-template-columns:1fr}.item{flex-wrap:wrap}.item input[type=text]{width:100%}}
 </style></head>
 <body>
-<header><a class="logo" href="#overview">My&nbsp;AI</a><select id="provider" aria-label="AI provider"><option value="claude">Claude</option><option value="codex" selected>Codex</option></select><input id="search" type="search" placeholder="Search skills" aria-label="Search skills"><button class="b i" id="theme" aria-label="Switch between light and dark">◐</button><button class="b p" id="review" disabled>All saved</button></header>
+<header><a class="logo" href="#overview">My&nbsp;AI</a><img class="provider-icon" src="../../assets/codex.svg" alt=""><select id="provider" aria-label="View"><option value="skills">Skills library</option><option value="claude">Claude</option><option value="codex" selected>Codex</option></select><input id="search" type="search" placeholder="Search skills" aria-label="Search skills"><button class="b i" id="theme" aria-label="Switch between light and dark">◐</button><button class="b p" id="review" disabled>All saved</button></header>
 <div id="wrap"><aside aria-label="Contents"><div id="pick"><label for="project">Project</label><select id="project" aria-label="Project"><option value="">All projects</option></select></div><nav id="nav" aria-label="Menu"></nav></aside><div><div id="info" hidden></div><main id="main"><div class="band"><h1>My AI</h1><p class="lead">Loading Codex configuration…</p></div></main></div></div>
 <dialog id="dlg" aria-labelledby="dlg-title"></dialog><div id="toast" role="status" hidden></div>
 <script src="codex.js" defer></script></body></html>

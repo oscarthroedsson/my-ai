@@ -1,11 +1,12 @@
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const { spawn } = require('node:child_process');
 const codex = require('./codex.cjs');
+const library = require('./library.cjs');
 
 let window;
-const pages = { claude: 'claude.html', codex: 'codex.html' };
+const pages = { skills: 'library.html', claude: 'claude.html', codex: 'codex.html' };
 
 function runClaude(command, request) {
   if (!['read', 'save', 'undo'].includes(command)) throw new Error('Unsupported command');
@@ -51,13 +52,22 @@ function createWindow() {
     return { action: 'deny' };
   });
   window.webContents.on('will-navigate', (event) => event.preventDefault());
-  const initial = process.argv.includes('--provider=codex') ? 'codex' : 'claude';
+  const initial = process.argv.includes('--provider=codex') ? 'codex' : process.argv.includes('--provider=claude') ? 'claude' : 'skills';
   window.loadFile(path.join(__dirname, '../renderer', pages[initial]));
 }
 
 app.whenReady().then(() => {
   ipcMain.handle('myai:claude', (_event, command, request) => runClaude(command, request));
   ipcMain.handle('myai:codex', (_event, command, request) => codex.handle(command, request));
+  ipcMain.handle('myai:library', (_event, command, request) => {
+    if (command === 'import') throw new Error('Choose a folder in the app.');
+    return library.handle(command, request);
+  });
+  ipcMain.handle('myai:choose-skill', async () => {
+    const choice = await dialog.showOpenDialog(window, { title: 'Choose a skill or collection folder', properties: ['openDirectory'] });
+    if (choice.canceled || !choice.filePaths.length) return null;
+    return library.handle('import', { source: choice.filePaths[0] });
+  });
   ipcMain.handle('myai:switch', (_event, provider) => {
     if (!pages[provider]) throw new Error('Unknown provider');
     return window.loadFile(path.join(__dirname, '../renderer', pages[provider]));

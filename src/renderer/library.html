@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>My AI · Skills library</title><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="library.css"></head>
+<body><header><img class="app-mark" src="../../assets/my-ai.svg" alt=""><a class="logo" href="#">My AI</a>
+<nav class="view-nav" aria-label="View"><button class="view current" aria-current="page"><span>Skills library</span></button><button class="view" data-view="claude"><img src="../../assets/claude.svg" alt=""><span>Claude</span></button><button class="view" data-view="codex"><img src="../../assets/codex.svg" alt=""><span>Codex</span></button></nav>
+<button id="theme" class="b i" aria-label="Switch light or dark theme">◐</button></header>
+<div id="wrap"><aside><p>FILTER</p><nav id="filters" aria-label="Skill filters"></nav><p>CATEGORIES</p><nav id="categories" aria-label="Categories"></nav><p class="side-note">Categories are stored in My AI. Claude and Codex read the same skill files from their own local skill directories.</p></aside>
+<main><section class="band hero-library"><div><div class="eyebrow">01 / SKILLS LIBRARY</div><h1>One skill. Two agents.</h1><p class="lead">Organize your local skills and choose whether Claude, Codex, or both can load each one.</p></div><div class="hero-mark"><img src="../../assets/my-ai.svg" alt="My AI symbol"></div></section>
+<section class="band controls"><div class="controls-top"><div><h2>Skills</h2><p id="count" class="mute"></p></div><div class="actions"><button class="b" id="import">Link collection</button><button class="b p" id="create">New skill</button></div></div><input id="search" type="search" aria-label="Search skills" placeholder="Search name, description or category"><div id="notice" role="status" hidden></div></section>
+<section id="results" class="band"></section><section id="detail" class="band" hidden></section></main></div>
+<dialog id="modal" aria-labelledby="modal-title"></dialog><script src="library.js" defer></script></body></html>

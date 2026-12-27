@@ -20,9 +20,18 @@ The new desktop requirement replaces the original artifact runtime. The app runs
 - Synthetic adapter tests and an unsigned macOS app bundle.
 - Public MIT-licensed repository.
 
+## Implemented in the skills library update
+
+- One source skill folder with independent Claude and Codex availability through directory links.
+- Register an existing skill collection in place, without copied skill trees.
+- Move an existing personal skill once into the My AI library before taking control of its switches.
+- Local categories, search, source display, and one editor for the shared `SKILL.md`.
+- Small provider icons and a combined My AI app icon.
+- Synthetic tests proving both links resolve to the same source.
+
 ## Next slices
 
-1. Add a shared state model so both providers can be compared on the same page.
+1. Extend the shared skills library to project scope and plugin-owned skills where those providers expose safe controls.
 2. Show effective Codex configuration with provenance across trusted project, profile, user, managed, and system layers.
 3. Add a project folder picker and nested `AGENTS.md` discovery.
 4. Add safe editors for more Codex settings, hooks and rules, and Claude desktop-only settings where documented.

@@ -1,6 +1,6 @@
 {
   "name": "my-ai",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": false,
   "description": "A local desktop control panel for Codex and Claude configuration",
   "main": "src/main/main.cjs",
@@ -8,6 +8,7 @@
     "start": "electron .",
     "test": "node --test test/*.test.cjs && python3 -I test/claude-test.py",
     "test:codex": "node --test test/*.test.cjs",
+    "icon:mac": "sh scripts/build-icon.sh",
     "pack:mac": "CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dir"
   },
   "dependencies": {
@@ -20,9 +21,23 @@
   "build": {
     "appId": "dev.myai.desktop",
     "productName": "My AI",
-    "asarUnpack": ["src/backend/**"],
-    "files": ["src/**/*", "assets/**/*", "package.json", "LICENSE", "README.md"],
-    "mac": {"target": ["dir"], "category": "public.app-category.developer-tools", "icon": "assets/icon.icns"}
+    "asarUnpack": [
+      "src/backend/**"
+    ],
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "LICENSE",
+      "README.md"
+    ],
+    "mac": {
+      "target": [
+        "dir"
+      ],
+      "category": "public.app-category.developer-tools",
+      "icon": "assets/icon.icns"
+    }
   },
   "license": "MIT"
 }

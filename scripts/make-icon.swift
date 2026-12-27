@@ -16,17 +16,32 @@ context.shouldAntialias = true
 NSColor(calibratedRed: 0x14 / 255.0, green: 0x16 / 255.0, blue: 0x1a / 255.0, alpha: 1).setFill()
 NSBezierPath(roundedRect: NSRect(x: 28, y: 28, width: 968, height: 968), xRadius: 220, yRadius: 220).fill()
 
-let star = NSBezierPath()
-let center = NSPoint(x: 512, y: 512)
-for index in 0..<16 {
-    let angle = Double(index) * Double.pi / 8.0 + Double.pi / 2.0
-    let radius = index.isMultiple(of: 2) ? 330.0 : 108.0
-    let point = NSPoint(x: center.x + cos(angle) * radius, y: center.y + sin(angle) * radius)
-    if index == 0 { star.move(to: point) } else { star.line(to: point) }
+let code = NSBezierPath()
+code.move(to: NSPoint(x: 328, y: 720))
+code.line(to: NSPoint(x: 152, y: 512))
+code.line(to: NSPoint(x: 328, y: 304))
+code.move(to: NSPoint(x: 408, y: 720))
+code.line(to: NSPoint(x: 584, y: 512))
+code.line(to: NSPoint(x: 408, y: 304))
+code.lineWidth = 56
+code.lineCapStyle = .round
+code.lineJoinStyle = .round
+NSColor(calibratedRed: 0xef / 255.0, green: 0xf2 / 255.0, blue: 0xf5 / 255.0, alpha: 1).setStroke()
+code.stroke()
+
+let rays = NSBezierPath()
+let cx = 784.0, cy = 512.0, radius = 176.0
+for index in 0..<4 {
+    let angle = Double(index) * Double.pi / 4.0
+    rays.move(to: NSPoint(x: cx - cos(angle) * radius, y: cy - sin(angle) * radius))
+    rays.line(to: NSPoint(x: cx + cos(angle) * radius, y: cy + sin(angle) * radius))
 }
-star.close()
-NSColor(calibratedRed: 0xdf / 255.0, green: 0x81 / 255.0, blue: 0x60 / 255.0, alpha: 1).setFill()
-star.fill()
+rays.lineWidth = 40
+rays.lineCapStyle = .round
+NSColor(calibratedRed: 0xe5 / 255.0, green: 0x8b / 255.0, blue: 0x68 / 255.0, alpha: 1).setStroke()
+rays.stroke()
+NSColor(calibratedRed: 1, green: 0xd5 / 255.0, blue: 0xbd / 255.0, alpha: 1).setFill()
+NSBezierPath(ovalIn: NSRect(x: cx - 40, y: cy - 40, width: 80, height: 80)).fill()
 context.flushGraphics()
 NSGraphicsContext.restoreGraphicsState()
 
