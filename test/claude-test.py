@@ -8,8 +8,10 @@ from pathlib import Path
 BACKEND = Path(__file__).resolve().parents[1] / "src/backend/claude.py"
 
 
-def call(home, command, payload=None):
+def call(home, command, payload=None, selected=""):
     env = dict(os.environ, HOME=str(home))
+    if selected:
+        env["MY_AI_SELECTED_PROJECT"] = selected
     run = subprocess.run(
         ["/usr/bin/python3", "-I", str(BACKEND), command],
         input=json.dumps(payload or {}), text=True, capture_output=True, env=env, check=True
@@ -45,4 +47,14 @@ with tempfile.TemporaryDirectory(prefix="my-ai-claude-test-") as temp:
     assert call(home, "undo", {"id": saved["id"]})["ok"]
     assert json.loads((home / ".claude/settings.json").read_text())["model"] == "sonnet"
     assert skill.read_text().endswith("Hello.\n")
+    codex_only = home / "codex-only-project"
+    (codex_only / ".claude").mkdir(parents=True)
+    call(home, "read", selected=str(codex_only))
+    state = json.loads((home / ".claude/my-ai/state.json").read_text())
+    assert any(p["name"] == codex_only.name for p in state["projects"])
+    saved = call(home, "save", {"ops": [
+        {"t": "set", "project": codex_only.name, "key": "model", "value": "sonnet"}
+    ], "labels": ["test project"]}, selected=str(codex_only))
+    assert json.loads((codex_only / ".claude/settings.local.json").read_text())["model"] == "sonnet"
+    assert call(home, "undo", {"id": saved["id"]}, selected=str(codex_only))["ok"]
     print("Claude adapter: read, save, verify and undo passed")

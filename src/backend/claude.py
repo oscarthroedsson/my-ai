@@ -122,9 +122,14 @@ def denied(s):
 
 def projects(conf):
     seen, out = set(), {}
-    for p in sorted(conf.get("projects") or {}, key=lambda p: os.path.basename(p).lower()):
+    paths = set(conf.get("projects") or {})
+    selected = os.environ.get("MY_AI_SELECTED_PROJECT", "")
+    selected_real = os.path.realpath(selected) if os.path.isabs(selected) else ""
+    if os.path.isabs(selected):
+        paths.add(selected)
+    for p in sorted(paths, key=lambda p: os.path.basename(p).lower()):
         r = os.path.realpath(p)
-        if r in seen or not os.path.isdir(r + "/.git"):
+        if r in seen or not os.path.isdir(r) or (r != selected_real and not os.path.exists(r + "/.git")):
             continue
         seen.add(r)
         n = os.path.basename(r)
@@ -226,7 +231,7 @@ def collect():
         except Stop as e:
             problems.append(str(e))
             continue
-        own = (conf["projects"][key] or {})
+        own = ((conf.get("projects") or {}).get(key) or {})
         no = denied(a) | denied(b)
         noj = no | set(a.get("disabledMcpjsonServers") or []) | set(b.get("disabledMcpjsonServers") or [])
         ra, rb = rules(a), rules(b)

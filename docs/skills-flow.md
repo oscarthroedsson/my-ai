@@ -33,6 +33,8 @@ Only `SKILL.md` text backups make additional copies, for recovery. The provider 
 
 An **on** switch means a skill folder is present in that agent's personal discovery directory. An **off** switch means My AI's link is absent there. Project skills, plugin skills, account-synced Claude skills, enterprise settings, and another installer can still make a same-named or equivalent skill available in a particular session. My AI shows observed personal skills but does not silently remove files owned by those other sources.
 
+For a managed Codex skill, turning it off also removes a matching symbolic link in the older `~/.codex/skills/` location. My AI checks that the link points to the same source before removing it. A different skill in that location remains untouched and blocks the switch until the conflict is resolved.
+
 Claude and Codex have different supported frontmatter and invocation behavior. The same source text is preserved verbatim. My AI does not translate provider-specific instructions or claim they have identical effects.
 
 ## Portability and privacy

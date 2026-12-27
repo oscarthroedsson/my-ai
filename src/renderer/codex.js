@@ -35,7 +35,7 @@ function overview() {
   const s = settings(), localSkills = skills();
   return head('Your Codex, in one place', 'Read the configuration on this computer, review changes, and save them back to the real files.') +
     `<div class="band overview"><div class="summary"><article><strong>${localSkills.length}</strong><span>skills</span></article><article><strong>${s?.mcp.length || 0}</strong><span>MCP servers</span></article><article><strong>${state.projects.length}</strong><span>projects</span></article></div>
-    <div class="two"><div class="l"><h2>Model and settings</h2><p>Active values and the file that supplies them.</p></div><div><div class="row"><span>Model</span><strong class="mono">${esc(s?.scalars.find(x => x.key === 'model')?.value || 'Default')}</strong></div><div class="row"><span>Reasoning effort</span><strong class="mono">${esc(s?.scalars.find(x => x.key === 'model_reasoning_effort')?.value || 'Default')}</strong></div><p class="source">${esc(configPath())}</p></div></div>
+    <div class="two"><div class="l"><h2>Model and settings</h2><p>Values declared in this file. Other Codex layers can override them.</p></div><div><div class="row"><span>Model</span><strong class="mono">${esc(s?.scalars.find(x => x.key === 'model')?.value || 'Default')}</strong></div><div class="row"><span>Reasoning effort</span><strong class="mono">${esc(s?.scalars.find(x => x.key === 'model_reasoning_effort')?.value || 'Default')}</strong></div><p class="source">${esc(configPath())}</p></div></div>
     <div class="two"><div class="l"><h2>Where values come from</h2><p>Codex uses global and project files. Select a project to inspect its own files.</p></div><div><p class="state-note">Global settings: ${esc(state.configPath)}. Project instructions appear from AGENTS.md. Project settings appear when a .codex/config.toml file exists.</p></div></div></div>`;
 }
 function settingRows() {
@@ -68,7 +68,7 @@ function instructionsPage() {
 function skillsPage() {
   const list = skills().filter(s => `${s.name} ${s.description} ${s.source}`.toLowerCase().includes(query.toLowerCase()));
   return head('Skills', 'Local Codex skills, shared skills and installed plugin skills.') +
-    `<div class="band"><p class="source">${skills().length} skills in this scope</p><div class="skill-list">${list.map(s => `<a class="skill-card" href="#skills/${encodeURIComponent(s.path)}"><small>${esc(s.source)}</small><strong>/${esc(s.name)}</strong><p>${esc(s.description || 'No description in frontmatter.')}</p></a>`).join('') || '<p class="empty">No matching skills.</p>'}</div></div>`;
+    `<div class="band"><div class="bar"><p class="source">${skills().length} skills in this scope</p><button class="b p" id="open-library">Open shared skills library</button></div><div class="skill-list">${list.map(s => `<a class="skill-card" href="#skills/${encodeURIComponent(s.path)}"><small>${esc(s.source)}</small><strong>/${esc(s.name)}</strong><p>${esc(s.description || 'No description in frontmatter.')}</p></a>`).join('') || '<p class="empty">No matching skills.</p>'}</div></div>`;
 }
 function connectionsPage() {
   const s = settings();
@@ -93,6 +93,7 @@ function draw() {
   const v = view();
   $('#main').innerHTML = v.includes('/') ? detail() : ({ overview, settings: settingsPage, instructions: instructionsPage, skills: skillsPage, connections: connectionsPage }[v] || overview)();
   $('#search').style.visibility = v === 'skills' || v.startsWith('skills/') ? 'visible' : 'hidden';
+  $('#open-library')?.addEventListener('click', () => window.myAI.switchProvider('skills'));
   $('#edit-file')?.addEventListener('click', () => { editor = editor === decodeURIComponent(v.split('/')[1]) ? null : decodeURIComponent(v.split('/')[1]); draw(); });
   $('#file-body')?.addEventListener('input', event => {
     const d = [...docs(), ...skills()].find(x => x.path === editor);
@@ -142,14 +143,21 @@ async function undo(id) {
 }
 async function load() {
   try {
+    const selected = await window.myAI.getProject();
     state = await window.myAI.codex('read');
+    project = state.projects.some(p => p.path === selected.absolute) ? selected.absolute : '';
     $('#project').innerHTML = '<option value="">All projects</option>' + state.projects.map(p => `<option value="${esc(p.path)}">${esc(p.name)}</option>`).join('');
     $('#project').value = project;
     draw();
   } catch (e) { $('#main').innerHTML = head('Could not read Codex configuration', e.message); }
 }
 $('#provider').onchange = e => window.myAI.switchProvider(e.target.value);
-$('#project').onchange = e => { project = e.target.value; pending.clear(); editor = null; location.hash = 'overview'; draw(); };
+$('#project').onchange = async e => {
+  try {
+    await window.myAI.selectProject(e.target.value);
+    project = e.target.value; pending.clear(); editor = null; location.hash = 'overview'; draw();
+  } catch (error) { show(error.message); $('#project').value = project; }
+};
 $('#search').oninput = e => { query = e.target.value; if (view() !== 'skills') location.hash = 'skills'; else draw(); };
 $('#theme').onclick = () => { const dark = document.documentElement.dataset.theme === 'dark'; document.documentElement.dataset.theme = dark ? 'light' : 'dark'; localStorage.setItem('my-ai-theme', document.documentElement.dataset.theme); };
 $('#review').onclick = review;

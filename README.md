@@ -4,7 +4,7 @@
 
 My AI is a local desktop app for inspecting and changing Codex and Claude Code configuration. The shared skills library gives each skill one source folder, local categories, search, and separate Claude and Codex availability switches. The provider views retain the layout of the original **My Claude** artifact.
 
-The app reads files on your computer. It does not require an AI account, run a local web server, or upload configuration. Values that look like credentials are hidden. Provider configuration edits are checked against the version read from disk, backed up, verified after saving, and can be undone. Skill text edits keep a local backup.
+The app reads files on your computer. It does not require an AI account, run a local web server, or upload configuration. Values that look like credentials are hidden. Provider configuration edits are checked against the version read from disk, backed up, verified after saving, and can be undone. Skill text edits keep a local backup. **Only managed skills share one source between Claude and Codex; model, MCP, permission, and instruction settings remain provider-specific.**
 
 ## Run
 
@@ -56,6 +56,8 @@ The shared library uses the normal personal skill directories documented by the 
 - **Existing collection:** **Link collection** registers each skill folder where it already lives. It does not copy the files. Folder structure supplies initial category suggestions; categories can be edited in My AI.
 
 Categories live in the local `~/.my-ai/library.json` manifest. The skill content remains standard `SKILL.md` plus supporting files. See the [skill flow](docs/skills-flow.md) for the exact file operations and provider caveats.
+
+The selected project is stored locally in My AI and follows you between the Claude and Codex views. If a project is known to only one provider, the other view can still inspect its own project files there. This does not translate or synchronize provider settings.
 
 ## How saving works
 

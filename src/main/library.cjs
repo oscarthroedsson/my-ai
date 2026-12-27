@@ -177,8 +177,8 @@ async function setProvider({ id, provider, enabled }) {
   const item = await find(id);
   if (!item.managed) throw new Error('Bring this skill into the library before changing its providers.');
   const target = path.join(roots()[provider], path.basename(item.real));
+  const old = provider === 'codex' ? path.join(legacyCodex(), path.basename(item.real)) : null;
   if (provider === 'codex') {
-    const old = path.join(legacyCodex(), path.basename(item.real));
     if (await exists(old) && await fs.realpath(old) !== item.real) throw new Error('A different skill with this name exists in the legacy Codex directory. Resolve that conflict first.');
   }
   if (enabled) {
@@ -189,10 +189,21 @@ async function setProvider({ id, provider, enabled }) {
     await fs.mkdir(path.dirname(target), { recursive: true, mode: 0o700 });
     await fs.symlink(item.real, target, 'dir');
   } else {
-    if (!await exists(target)) return read();
-    const stat = await fs.lstat(target);
-    if (!stat.isSymbolicLink() || await fs.realpath(target) !== item.real) throw new Error('This provider entry is not managed by My AI.');
-    await fs.unlink(target);
+    const links = [target, old].filter(Boolean);
+    const present = [];
+    for (const link of links) {
+      if (!await exists(link)) continue;
+      const stat = await fs.lstat(link);
+      if (!stat.isSymbolicLink() || await fs.realpath(link) !== item.real) throw new Error('This provider entry is not a link to this skill.');
+      present.push(link);
+    }
+    const removed = [];
+    try {
+      for (const link of present) { await fs.unlink(link); removed.push(link); }
+    } catch (error) {
+      for (const link of removed) await fs.symlink(item.real, link, 'dir');
+      throw error;
+    }
   }
   return read();
 }

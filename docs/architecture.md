@@ -18,6 +18,8 @@ The adapters return source paths and read hashes. Save operations accept only pa
 
 The shared skills library is a separate module in `src/main/library.cjs`. Its interface covers discovery, a skill detail, source registration, category metadata, provider links, and text edits. It hides the filesystem differences from `src/renderer/library.js`. The source of a skill remains one folder; availability is represented by directory links in each provider's actual personal skill directory. See [skill flow](skills-flow.md).
 
+`src/main/project.cjs` stores one selected project path in the app's local user data. Both provider views use that selection. The Claude adapter also accepts that path when it is not in Claude's project history, so a project discovered through Codex can be inspected without changing Claude's project registry. Each adapter still reads and writes only its own provider configuration.
+
 The settings seam makes provider-specific file formats local to their adapter. The skills library has its own interface because it spans both providers while writing only provider-native skill locations.
 
 The renderer has no network connection. Its Content Security Policy permits only local scripts and styles. The `shell.openExternal` handler opens HTTPS links in the user's browser; it does not pass local configuration to them.

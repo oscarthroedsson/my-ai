@@ -29,6 +29,13 @@ The new desktop requirement replaces the original artifact runtime. The app runs
 - Small provider icons and a combined My AI app icon.
 - Synthetic tests proving both links resolve to the same source.
 
+## Implemented in the shared project update
+
+- One local project selection follows the user between Claude and Codex views and survives app restarts.
+- A project first discovered through Codex can be inspected in Claude's project view.
+- The Claude skills page shows shared skills and their My AI categories before its optional legacy organizer.
+- Turning off a managed skill for Codex also removes a matching legacy directory link.
+
 ## Next slices
 
 1. Extend the shared skills library to project scope and plugin-owned skills where those providers expose safe controls.

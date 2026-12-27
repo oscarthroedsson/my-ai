@@ -4,17 +4,20 @@ const fs = require('node:fs/promises');
 const { spawn } = require('node:child_process');
 const codex = require('./codex.cjs');
 const library = require('./library.cjs');
+const { createProjectSelection } = require('./project.cjs');
 
 let window;
 const pages = { skills: 'library.html', claude: 'claude.html', codex: 'codex.html' };
+const projectSelection = createProjectSelection(app.getPath('home'), path.join(app.getPath('userData'), 'project-selection.json'));
 
-function runClaude(command, request) {
+async function runClaude(command, request) {
   if (!['read', 'save', 'undo'].includes(command)) throw new Error('Unsupported command');
+  const selectedProject = await projectSelection.get();
   return new Promise((resolve, reject) => {
     const python = process.env.MY_AI_PYTHON || (process.platform === 'darwin' ? '/usr/bin/python3' : 'python3');
     const backend = path.join(__dirname, '../backend/claude.py').replace('app.asar/', 'app.asar.unpacked/');
     const child = spawn(python, ['-I', backend, command], {
-      stdio: ['pipe', 'pipe', 'pipe'], env: process.env
+      stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, MY_AI_SELECTED_PROJECT: selectedProject }
     });
     let stdout = '', stderr = '';
     const timer = setTimeout(() => child.kill(), 60000);
@@ -57,6 +60,15 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  ipcMain.handle('myai:project', async (_event, command, value) => {
+    if (command === 'set') return projectSelection.set(value);
+    if (command === 'get') {
+      const absolute = await projectSelection.get();
+      const home = app.getPath('home');
+      return { absolute, display: absolute.startsWith(home + path.sep) ? '~' + absolute.slice(home.length) : absolute };
+    }
+    throw new Error('Unsupported project command.');
+  });
   ipcMain.handle('myai:claude', (_event, command, request) => runClaude(command, request));
   ipcMain.handle('myai:codex', (_event, command, request) => codex.handle(command, request));
   ipcMain.handle('myai:library', (_event, command, request) => {

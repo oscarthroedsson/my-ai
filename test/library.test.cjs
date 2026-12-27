@@ -77,3 +77,20 @@ test('a collection is registered in place and keeps its folder categories', asyn
     await assert.rejects(fs.lstat(path.join(secondHome, '.my-ai/skills/outline')), { code: 'ENOENT' });
   } finally { await fs.rm(secondHome, { recursive: true, force: true }); }
 });
+
+test('disabling a managed Codex skill removes its matching legacy link too', async () => {
+  const legacyHome = await fs.mkdtemp(path.join(os.tmpdir(), 'my-ai-legacy-'));
+  process.env.MY_AI_HOME = legacyHome;
+  try {
+    await library.handle('create', { name: 'review', description: 'Review a change', category: '' });
+    const item = (await library.handle('read')).items.find(x => x.name === 'review');
+    const legacy = path.join(legacyHome, '.codex/skills/review');
+    await fs.mkdir(path.dirname(legacy), { recursive: true });
+    await fs.symlink(path.join(legacyHome, '.my-ai/skills/review'), legacy, 'dir');
+    await library.handle('provider', { id: item.id, provider: 'codex', enabled: true });
+    await library.handle('provider', { id: item.id, provider: 'codex', enabled: false });
+    assert.equal((await library.handle('read')).items.find(x => x.id === item.id).providers.codex, false);
+    await assert.rejects(fs.lstat(legacy), { code: 'ENOENT' });
+    await assert.rejects(fs.lstat(path.join(legacyHome, '.agents/skills/review')), { code: 'ENOENT' });
+  } finally { await fs.rm(legacyHome, { recursive: true, force: true }); }
+});
