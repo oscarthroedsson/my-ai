@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'"><title>My AI · Claude</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="theme.css"></head><body>
+<header><button class="b i" id="menu" aria-label="Menu" aria-expanded="false"></button><a class="logo" href="#skills">My&nbsp;AI</a><select id="provider" aria-label="AI provider"><option value="claude" selected>Claude</option><option value="codex">Codex</option></select><input type="search" id="q" placeholder="Search skills" aria-label="Search skills"><button class="b i" id="theme" aria-label="Switch between light and dark"></button><button class="b p" id="review" hidden></button></header>
+<div id="wrap"><aside aria-label="Contents"><div id="pick"><label for="proj">Project</label><input type="text" id="proj" role="combobox" aria-expanded="false" aria-controls="plist" aria-autocomplete="off" autocomplete="off" spellcheck="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><ul id="plist" role="listbox" aria-label="Project"></ul></div><nav id="nav" aria-label="Menu"></nav></aside><div><div id="info" hidden></div><main id="main"><div class="band"><h1>My AI</h1><p class="lead">Loading Claude configuration…</p></div></main></div></div>
+<dialog id="drawer" aria-labelledby="dwt"></dialog><dialog id="dlg" aria-labelledby="dt"></dialog><div id="toast" role="status" hidden></div>
+<script src="claude.js" defer></script></body></html>
